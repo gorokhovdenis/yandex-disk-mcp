@@ -1329,7 +1329,7 @@ function downloadStatus(job: DownloadJob, maxItems: number) {
 const server = new Server(
   {
     name: "yandex-disk-mcp",
-    version: "0.4.0",
+    version: "0.4.1",
   },
   {
     capabilities: {
@@ -1351,6 +1351,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: "yandex_disk_info",
+        annotations: { readOnlyHint: true, openWorldHint: true },
         description: "Get information about Yandex.Disk (total space, used space, etc.)",
         inputSchema: {
           type: "object",
@@ -1359,6 +1360,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_list_files",
+        annotations: { readOnlyHint: true, openWorldHint: true },
         description: "List all files on Yandex.Disk (flat list)",
         inputSchema: {
           type: "object",
@@ -1378,6 +1380,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_get_metadata",
+        annotations: { readOnlyHint: true, openWorldHint: true },
         description:
           "Get metadata for a file or folder. For a folder, _embedded.items holds one page of its contents and _embedded.total the full count; use limit/offset to page through it",
         inputSchema: {
@@ -1403,8 +1406,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_compare",
+        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
         description:
-          "Recursively compare a local folder with a folder on Yandex.Disk. Files are matched by relative path (Unicode-normalized) and size, optionally by MD5. Returns totals, differences grouped by top-level folder and capped lists of differing files; the full report can be saved to a local JSON file",
+          "Recursively compare a local folder with a folder on Yandex.Disk. Files are matched by relative path (Unicode-normalized) and size, optionally by MD5. Returns totals, differences grouped by top-level folder and capped lists of differing files; the full report can be saved to a local JSON file (output_file, overwritten if it exists)",
         inputSchema: {
           type: "object",
           properties: {
@@ -1435,7 +1439,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             },
             output_file: {
               type: "string",
-              description: "Optional local path to write the full, untruncated JSON report",
+              description: "Optional local path to write the full, untruncated JSON report; an existing file is overwritten",
             },
           },
           required: ["remote_path", "local_path"],
@@ -1443,6 +1447,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_create_folder",
+        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
         description: "Create a new folder on Yandex.Disk",
         inputSchema: {
           type: "object",
@@ -1457,6 +1462,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_get_upload_url",
+        annotations: { readOnlyHint: true, openWorldHint: true },
         description: "Get URL for uploading a file to Yandex.Disk",
         inputSchema: {
           type: "object",
@@ -1476,6 +1482,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_upload",
+        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
         description:
           "Upload a local file or folder (recursively, keeping its structure) into a Yandex.Disk folder. Runs as a background job: returns a job_id and progress after wait_seconds; poll it with yandex_disk_upload_status. Files already on the disk with the same size are skipped, missing folders are created, every upload is verified by MD5. Video is uploaded under a temporary '.part' name and renamed afterwards, because Yandex.Disk throttles API uploads of video to ~130 KB/s; a leftover '.part' of the same size is just renamed. The job lives in the MCP server process and stops if the server exits",
         inputSchema: {
@@ -1540,6 +1547,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_upload_status",
+        annotations: { readOnlyHint: true, openWorldHint: false },
         description:
           "Progress of an upload job started by yandex_disk_upload: file counts, bytes, speed, ETA, files in flight and failures. Without job_id lists all jobs of this server process",
         inputSchema: {
@@ -1565,6 +1573,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_upload_cancel",
+        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
         description:
           "Cancel an upload job. Files in flight are aborted (an incomplete upload leaves nothing on the disk); finished files stay",
         inputSchema: {
@@ -1580,6 +1589,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_download",
+        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
         description:
           "Download a Yandex.Disk file or folder (recursively, keeping its structure) into a local folder. Runs as a background job: returns a job_id and progress after wait_seconds; poll it with yandex_disk_download_status. Files already on the local disk with the same size are skipped, missing folders are created, every file is verified by MD5 and keeps its Yandex.Disk modification time. A file is written as '<name>.part' and renamed once verified. The job refuses to start if the local volume lacks space. The job lives in the MCP server process and stops if the server exits",
         inputSchema: {
@@ -1632,6 +1642,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_download_status",
+        annotations: { readOnlyHint: true, openWorldHint: false },
         description:
           "Progress of a download job started by yandex_disk_download: file counts, bytes, speed, ETA, files in flight and failures. Without job_id lists all jobs of this server process",
         inputSchema: {
@@ -1657,6 +1668,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_download_cancel",
+        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
         description:
           "Cancel a download job. Files in flight are aborted and their '.part' files removed; finished files stay",
         inputSchema: {
@@ -1672,6 +1684,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_get_download_url",
+        annotations: { readOnlyHint: true, openWorldHint: true },
         description: "Get URL for downloading a file from Yandex.Disk",
         inputSchema: {
           type: "object",
@@ -1686,6 +1699,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_delete",
+        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
         description: "Delete a file or folder from Yandex.Disk",
         inputSchema: {
           type: "object",
@@ -1705,6 +1719,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_copy",
+        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
         description: "Copy a file or folder on Yandex.Disk",
         inputSchema: {
           type: "object",
@@ -1728,6 +1743,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_move",
+        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
         description: "Move or rename a file or folder on Yandex.Disk",
         inputSchema: {
           type: "object",
@@ -1751,6 +1767,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "yandex_disk_last_uploaded",
+        annotations: { readOnlyHint: true, openWorldHint: true },
         description: "Get list of recently uploaded files",
         inputSchema: {
           type: "object",
