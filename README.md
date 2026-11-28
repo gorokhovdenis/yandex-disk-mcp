@@ -1,8 +1,10 @@
-# Yandex.Disk MCP Server
+# Yandex.Disk MCP Server (unofficial)
 
 **English** | [Русский](README.ru.md)
 
-MCP Server for Yandex.Disk REST API integration with Claude and other MCP clients.
+Unofficial MCP server for the Yandex.Disk REST API, for Claude and other MCP clients.
+
+> **Not affiliated with Yandex.** This is an independent open-source project. It is not made, endorsed or supported by Yandex. It talks only to the public [Yandex.Disk REST API](https://yandex.ru/dev/disk/api/concepts/quickstart.html), using an OAuth token you issue yourself. "Yandex" and "Yandex.Disk" are trademarks of their respective owners and are used here only to name the service this server works with. Report problems with this server in [Issues](https://github.com/gorokhovdenis/yandex-disk-mcp/issues), not to Yandex support.
 
 ## Features
 
@@ -85,6 +87,14 @@ Optional: set `YANDEX_DISK_UPLOAD_PROXY` / `YANDEX_DISK_DOWNLOAD_PROXY` (e.g. `h
 
 ## Available Tools
 
+Every tool carries the standard MCP annotations `readOnlyHint`, `destructiveHint` and `openWorldHint`, so a client can tell what it may change:
+
+- **Read only:** `yandex_disk_info`, `yandex_disk_list_files`, `yandex_disk_get_metadata`, `yandex_disk_last_uploaded`, `yandex_disk_get_upload_url`, `yandex_disk_get_download_url` and the `_status` tools.
+- **Write, and may replace or remove existing files:** `yandex_disk_upload`, `yandex_disk_download`, `yandex_disk_copy`, `yandex_disk_move`, `yandex_disk_delete`, and `yandex_disk_compare` (it writes only its `output_file`, overwriting an existing file there).
+- **Write without destroying anything:** `yandex_disk_create_folder` and the `_cancel` tools (they stop a job; a cancelled download also removes its unfinished `.part` files).
+
+The `_status` and `_cancel` tools work inside the server process and make no network requests; all the others call the Yandex.Disk API.
+
 ### yandex_disk_info
 Get information about your Yandex.Disk (total space, used space, etc.)
 
@@ -131,7 +141,7 @@ Files are matched by relative path and size, optionally by MD5. Paths are Unicod
 - `check_md5` (boolean, optional): Also compare MD5 of files with equal size. Reads every such local file, so it is slow for large folders (default: false)
 - `ignore` (string[], optional): File/folder name globs skipped on both sides (default: `['.DS_Store', '._*']`)
 - `max_items` (number, optional): Max entries per list in the response (default: 100)
-- `output_file` (string, optional): Local path to write the full, untruncated JSON report
+- `output_file` (string, optional): Local path to write the full, untruncated JSON report; an existing file is overwritten
 
 **Returns:** totals for both sides, counts of `matching` / `only_local` / `only_remote` / `size_mismatch` / `md5_mismatch` / `case_mismatch` (same name differing only by letter case), differences grouped by top-level folder, and the lists themselves (capped by `max_items`, see `truncated`).
 
