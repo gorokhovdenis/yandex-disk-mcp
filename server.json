@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gorokhovdenis/yandex-disk-mcp",
+  "title": "Yandex.Disk (unofficial)",
+  "description": "Unofficial Yandex.Disk server: manage files, resumable folder upload/download with MD5 checks",
+  "repository": {
+    "url": "https://github.com/gorokhovdenis/yandex-disk-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/gorokhovdenis/yandex-disk-mcp#readme",
+  "version": "0.4.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "yandex-disk-mcp",
+      "version": "0.4.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "YANDEX_DISK_TOKEN",
+          "description": "Yandex OAuth token with cloud_api:disk.read, cloud_api:disk.write and cloud_api:disk.info scopes",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "YANDEX_DISK_UPLOAD_PROXY",
+          "description": "HTTP proxy for yandex_disk_upload traffic, e.g. http://127.0.0.1:8078. API calls always go direct",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "YANDEX_DISK_DOWNLOAD_PROXY",
+          "description": "HTTP proxy for yandex_disk_download traffic, e.g. http://127.0.0.1:8078. API calls always go direct",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
