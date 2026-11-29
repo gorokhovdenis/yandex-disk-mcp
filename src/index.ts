@@ -1329,7 +1329,7 @@ function downloadStatus(job: DownloadJob, maxItems: number) {
 const server = new Server(
   {
     name: "yandex-disk-mcp",
-    version: "0.4.1",
+    version: "0.4.2",
   },
   {
     capabilities: {
